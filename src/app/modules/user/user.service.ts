@@ -93,9 +93,9 @@ const deleteUser = async (id: string) => {
     if (!user) {
         throw new AppError(httpStatus.NOT_FOUND, "User Not Found")
     }
-     
+
     await User.findByIdAndDelete(id);
-    
+
     return {
         data: null
     }
@@ -103,7 +103,35 @@ const deleteUser = async (id: string) => {
 
 const getAllUsers = async (query: Record<string, string>) => {
 
-    const queryBuilder = new QueryBuilder(User.find(), query)
+    const queryBuilder = new QueryBuilder(
+        User.find({ role: { $ne: "CUSTOMER" } }),
+        query
+    );
+    const usersData = queryBuilder
+        .filter()
+        .search(userSearchableFields)
+        .sort()
+        .fields()
+        .paginate();
+
+    const [data, meta] = await Promise.all([
+        usersData.build(),
+        queryBuilder.getMeta()
+    ])
+
+    return {
+        data,
+        meta
+    }
+};
+
+const getAllCustomers = async (query: Record<string, string>) => {
+
+    const queryBuilder = new QueryBuilder(
+        User.find({ role: "CUSTOMER" }),
+        query
+    );
+
     const usersData = queryBuilder
         .filter()
         .search(userSearchableFields)
@@ -135,7 +163,7 @@ const updateProfile = async (payload: Partial<IUser>, decodedToken: JwtPayload) 
     const updatedUser = await User.findByIdAndUpdate(decodedToken.userId, payload, {
         new: true,
         runValidators: true,
-    }); 
+    });
     return {
         data: updatedUser
     }
@@ -148,5 +176,6 @@ export const UserServices = {
     updateUser,
     updateProfile,
     getAllUsers,
+    getAllCustomers,
     deleteUser
 }

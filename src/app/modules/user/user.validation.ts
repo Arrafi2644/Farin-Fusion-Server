@@ -30,6 +30,11 @@ export const createUserZodSchema = z.object({
             message: "Phone number must be valid for New Zealand. Format: +64XXXXXXXXX or 0XXXXXXXXX",
         })
         .optional(),
+    salary: z
+        .coerce
+        .number({ invalid_type_error: "Salary must be a number" })
+        .min(0, { message: "Salary cannot be negative" })
+        .optional(),
     address: z
         .string({ invalid_type_error: "Address must be string" })
         .min(2, { message: "Address must be at least 2 characters long." })
@@ -70,6 +75,11 @@ export const updateUserZodSchema = z.object({
         .optional(),
     picture: z
         .string({ invalid_type_error: "Picture must be string" })
+        .optional(),
+    salary: z
+        .coerce
+        .number({ invalid_type_error: "Salary must be a number" })
+        .min(0, { message: "Salary cannot be negative" })
         .optional(),
 })
 

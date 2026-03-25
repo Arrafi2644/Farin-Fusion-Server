@@ -87,6 +87,19 @@ const getAllUsers = catchAsync(async (req: Request, res: Response, next: NextFun
     })
 })
 
+const getAllCustomers = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
+    const query = req.query;
+    const result = await UserServices.getAllCustomers(query as Record<string, string>);
+
+    sendResponse(res, {
+        success: true,
+        statusCode: httpStatus.CREATED,
+        message: "All Customers Retrieved Successfully",
+        data: result.data,
+        meta: result.meta
+    })
+})
+
 const updateProfile = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
     const payload = req.body;
     console.log(payload )
@@ -108,6 +121,7 @@ export const UserControllers = {
     createUser,
     getMe,
     getAllUsers,
+    getAllCustomers,
     getSingleUser,
     updateUser,
     deleteUser,
